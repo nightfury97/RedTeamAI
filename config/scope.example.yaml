@@ -1,0 +1,28 @@
+# Authorized testing scope. COPY to config/scope.yaml and list ONLY systems you
+# are legally authorized to test. Every outbound request is checked against this.
+#
+# host supports glob (*.baga.vn). allow_paths / deny_paths are globs too.
+
+safe_mode: true                 # forbids known-destructive payloads
+max_requests_per_host: 2000     # rate cap per host per run
+allow_private_ranges: true      # local docker / tunnel targets
+
+targets:
+  - host: "qk4.baga.vn"
+    allow_paths: ["/*"]
+    deny_paths: ["/admin/delete*", "/*/export-all"]
+    note: "QK4 — authorized internal system"
+
+  - host: "*.baga.vn"
+    allow_paths: ["/*"]
+    note: "Systems deployed via Cloudflare tunnel (you own these)"
+
+  - host: "localhost"
+    allow_paths: ["/*"]
+    note: "local docker apps"
+
+  - host: "127.0.0.1"
+    allow_paths: ["/*"]
+
+  # - host: "100.65.192.47"     # docker-vm on the tailnet
+  #   allow_paths: ["/*"]

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedTeamAI</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131824; --panel2:#1a2030; --line:#232b3d;
+    --txt:#e6eaf2; --muted:#8b96ad; --acc:#ff5a5f; --acc2:#5aa9ff;
+    --crit:#ff3b4e; --high:#ff8a3d; --med:#ffd13d; --low:#4db1ff; --info:#7c8aa5; --ok:#36d399;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 ui-sans-serif,system-ui,Segoe UI,Roboto,Arial;background:var(--bg);color:var(--txt)}
+  header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:17px;margin:0;letter-spacing:.3px}
+  header h1 b{color:var(--acc)}
+  .tabs{display:flex;gap:4px;margin-left:auto}
+  .tabs button{background:transparent;border:1px solid transparent;color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+  .tabs button.active{background:var(--panel2);color:var(--txt);border-color:var(--line)}
+  main{padding:20px;max-width:1180px;margin:0 auto}
+  .grid{display:grid;gap:16px}
+  .cols{grid-template-columns:340px 1fr}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 12px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  select,input,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:9px 10px;border-radius:8px;font:inherit}
+  .modlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .modlist label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--txt);cursor:pointer}
+  .modlist input{width:auto;margin-top:3px}
+  .modlist small{color:var(--muted);display:block}
+  button.primary{background:var(--acc);color:#fff;border:none;padding:11px 16px;border-radius:8px;cursor:pointer;font-weight:600;width:100%;margin-top:14px}
+  button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:7px 12px;border-radius:8px;cursor:pointer}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+  .s-CRITICAL{background:rgba(255,59,78,.18);color:var(--crit)} .s-HIGH{background:rgba(255,138,61,.18);color:var(--high)}
+  .s-MEDIUM{background:rgba(255,209,61,.16);color:var(--med)} .s-LOW{background:rgba(77,177,255,.16);color:var(--low)}
+  .s-INFO{background:rgba(124,138,165,.16);color:var(--info)}
+  .st{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+  .st.running{background:rgba(90,169,255,.18);color:var(--acc2)} .st.done{background:rgba(54,211,153,.16);color:var(--ok)}
+  .st.error{background:rgba(255,59,78,.18);color:var(--crit)} .st.pending,.st.stopped{background:var(--panel2);color:var(--muted)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  tr.run-row{cursor:pointer} tr.run-row:hover{background:var(--panel2)}
+  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#080a10;border:1px solid var(--line);border-radius:8px;padding:10px;height:260px;overflow:auto}
+  .log .ev{padding:1px 0;color:var(--muted)} .log .finding{color:var(--high)} .log .run_start,.log .run_end{color:var(--acc2)}
+  .counts span{margin-right:12px;font-weight:700}
+  .muted{color:var(--muted)} .hide{display:none}
+  details{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel2)}
+  summary{cursor:pointer;padding:10px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+  details pre{white-space:pre-wrap;word-break:break-word;margin:0;padding:0 12px 12px;color:var(--muted);font-size:12px}
+  .prov{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--panel2)}
+  .prov .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .flash{position:fixed;bottom:18px;right:18px;background:var(--panel2);border:1px solid var(--line);padding:12px 16px;border-radius:8px;opacity:0;transition:.3s}
+  .flash.show{opacity:1}
+  .scopebox{font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;color:var(--muted);background:#080a10;padding:10px;border-radius:8px;border:1px solid var(--line)}
+  a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>Red</b>TeamAI <span class="muted" style="font-size:12px">· AI-assisted security testing</span></h1>
+  <div class="tabs">
+    <button data-tab="dash" class="active">Theo dõi</button>
+    <button data-tab="manage">Quản lý mục tiêu</button>
+    <button data-tab="agent">Agent tự chủ</button>
+    <button data-tab="settings">Model &amp; Key</button>
+    <button data-tab="skills">Skills</button>
+    <button data-tab="scope">Scope</button>
+  </div>
+</header>
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dash">
+    <div class="grid cols">
+      <div class="card">
+        <h2>Khởi chạy kiểm thử</h2>
+        <label>Mục tiêu</label>
+        <select id="target"></select>
+        <label>Model AI (tùy chọn)</label>
+        <select id="model"><option value="">— không dùng AI —</option></select>
+        <label>Modules</label>
+        <div class="modlist" id="modules"></div>
+        <button class="primary" id="startBtn">▶ Bắt đầu scan</button>
+        <p class="muted" id="scopeHint" style="font-size:12px;margin-top:10px"></p>
+      </div>
+      <div class="card">
+        <h2>Các lần chạy</h2>
+        <table id="runsTable"><thead><tr><th>Thời gian</th><th>Mục tiêu</th><th>Trạng thái</th><th>Findings</th><th>Reqs</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card hide" id="monitor" style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <h2 style="margin:0">Live monitor · <span id="mRun" class="muted"></span></h2>
+        <span id="mStatus" class="st pending">pending</span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="ghost" id="stopBtn">⏹ Dừng</button>
+          <a class="ghost" id="reportBtn" target="_blank" style="text-decoration:none">📄 Báo cáo</a>
+        </div>
+      </div>
+      <div class="counts" id="mCounts" style="margin:12px 0"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+        <div><h2>Hoạt động</h2><div class="log" id="mLog"></div></div>
+        <div><h2>Findings</h2><div id="mFindings" style="max-height:260px;overflow:auto"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANAGEMENT -->
+  <section id="tab-manage" class="hide">
+    <div class="card" style="margin-bottom:16px">
+      <h2>🔍 Rà quét subdomain từ domain chính</h2>
+      <p class="muted" style="font-size:12px">Nguồn: Certificate Transparency (crt.sh) + brute-force DNS. Liệt kê thụ động; HTTP-probe chỉ với host trong scope.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="subDomain" placeholder="vd: baga.vn" style="flex:1;min-width:180px">
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="subBrute" checked style="width:auto">brute-force</label>
+        <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="subProbe" style="width:auto">probe (trong scope)</label>
+        <button class="primary" id="subRun" style="width:auto;margin:0">Rà quét</button>
+      </div>
+      <div id="subResult" style="margin-top:12px"></div>
+    </div>
+    <div id="kpiRow" class="grid" style="grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px"></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <h2 style="margin:0">Danh mục mục tiêu (ưu tiên P1 trước)</h2>
+        <button class="ghost" id="mgRefresh" style="margin-left:auto">↻ Làm mới</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="mgTable"><thead><tr>
+          <th>Mục tiêu</th><th>Ưu tiên</th><th>Nhạy cảm</th><th>Ủy quyền</th>
+          <th>Lần quét gần nhất</th><th>Kết quả</th><th>Trạng thái</th><th>Phụ trách / SLA</th><th></th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:10px">⚠ Chỉ quét mục tiêu đã đánh dấu <b>Ủy quyền</b>. Rò rỉ PII hiển thị badge 🔴 PII.</p>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section id="tab-agent" class="hide">
+    <div class="grid cols">
+      <div class="card">
+        <h2>Agent tự chủ (ReAct)</h2>
+        <p class="muted" style="font-size:12px">AI tự lập kế hoạch → gọi tool → quan sát, lặp lại. Hành động nguy hiểm cần bạn duyệt. Cần có model AI.</p>
+        <label>Mục tiêu</label>
+        <select id="aTarget"></select>
+        <label>Model AI (bắt buộc)</label>
+        <select id="aModel"></select>
+        <label>Số bước tối đa</label>
+        <input id="aMaxIter" type="number" value="20" min="1" max="100">
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="aConfirm" checked style="width:auto"> Yêu cầu duyệt hành động nguy hiểm</label>
+        <button class="primary" id="aStart">🤖 Khởi chạy agent</button>
+        <p class="muted" id="aHint" style="font-size:12px;margin-top:10px"></p>
+      </div>
+      <div class="card">
+        <h2>Các phiên agent</h2>
+        <table id="aRunsTable"><thead><tr><th>Thời gian</th><th>Mục tiêu</th><th>Trạng thái</th><th>Bước</th><th>Findings</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div class="card hide" id="aMonitor" style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <h2 style="margin:0">Agent · <span id="aRun" class="muted"></span></h2>
+        <span id="aStatus" class="st pending">pending</span>
+        <span id="aIter" class="muted"></span>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="ghost" id="aStop">⏹ Dừng</button>
+          <a class="ghost" id="aReport" target="_blank" style="text-decoration:none">📄 Báo cáo</a>
+        </div>
+      </div>
+      <div id="aApproval" class="hide" style="margin:12px 0;padding:12px;border:1px solid var(--acc);border-radius:8px;background:rgba(255,90,95,.08)">
+        <b>⚠ Cần phê duyệt hành động</b>
+        <pre id="aApprovalBody" style="white-space:pre-wrap;margin:8px 0;font-size:12px"></pre>
+        <div style="display:flex;gap:8px"><button class="primary" style="width:auto" id="aApprove">✓ Duyệt</button><button class="ghost" id="aReject">✗ Từ chối</button></div>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div><h2>Dòng suy luận (ReAct)</h2><div class="log" id="aLog" style="height:320px"></div></div>
+        <div><h2>Findings</h2><div id="aFindings" style="max-height:320px;overflow:auto"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hide">
+    <div class="card">
+      <h2>Model mặc định</h2>
+      <div style="display:flex;gap:8px"><select id="defModel"></select><button class="ghost" id="saveDef">Lưu</button></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Providers &amp; API keys</h2>
+      <div id="provList"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Thêm / sửa provider</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div><label>ID (duy nhất)</label><input id="pId" placeholder="anthropic / openai / local"></div>
+        <div><label>Loại</label><select id="pType"><option value="anthropic">anthropic</option><option value="openai">openai (tương thích)</option></select></div>
+        <div><label>API key (để trống = giữ nguyên; dùng env:TÊN_BIẾN để đọc từ môi trường)</label><input id="pKey" placeholder="sk-... hoặc env:ANTHROPIC_API_KEY"></div>
+        <div><label>Base URL (tùy chọn, cho model local)</label><input id="pBase" placeholder="http://localhost:11434/v1"></div>
+        <div style="grid-column:1/3"><label>Models (phân cách bằng dấu phẩy)</label><input id="pModels" placeholder="claude-opus-4-8, claude-haiku-4-5"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pEnabled" checked style="width:auto"> Bật</label>
+      <button class="primary" id="saveProv">💾 Lưu provider</button>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="tab-skills" class="hide">
+    <div class="card">
+      <h2>Kho tri thức (hunting skills)</h2>
+      <p class="muted">Phương pháp kiểm thử dùng để AI sinh test case. Nguồn: Claude-BugHunter (CC BY 4.0) — <span id="skillCount"></span> skills.</p>
+      <input id="skillSearch" placeholder="Tìm skill: sqli, idor, oauth, llm, ssrf…">
+      <div id="skillList" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- SCOPE -->
+  <section id="tab-scope" class="hide">
+    <div class="card">
+      <h2>Phạm vi được phép (scope)</h2>
+      <p class="muted">Chỉ các host dưới đây mới được kiểm thử. Mọi request ngoài danh sách bị chặn. Sửa <code>config/scope.yaml</code> rồi bấm Reload.</p>
+      <div class="scopebox" id="scopeBox"></div>
+      <button class="ghost" id="reloadScope" style="margin-top:12px">↻ Reload scope</button>
+    </div>
+  </section>
+</main>
+<div class="flash" id="flash"></div>
+<script src="app.js"></script>
+</body>
+</html>

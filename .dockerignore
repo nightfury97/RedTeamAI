@@ -1,0 +1,13 @@
+.git
+runs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+# Keep config templates in the image; real config comes via volume mount.
+config/scope.yaml
+config/targets.yaml
+config/settings.yaml
+config/providers.yaml
+tests/

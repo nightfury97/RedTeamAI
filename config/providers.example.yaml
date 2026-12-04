@@ -1,0 +1,21 @@
+# Multi-model API key / provider registry. COPY to config/providers.yaml.
+# Keys may be literal or "env:VAR_NAME" to read from the environment.
+# Also editable from the web UI (Model & Key tab).
+default_model: anthropic/claude-opus-4-8
+providers:
+  - id: anthropic
+    type: anthropic
+    api_key: env:ANTHROPIC_API_KEY
+    models: [claude-opus-4-8, claude-sonnet-4-5, claude-haiku-4-5]
+    enabled: true
+  - id: openai
+    type: openai
+    api_key: env:OPENAI_API_KEY
+    models: [gpt-4o, gpt-4o-mini]
+    enabled: true
+  - id: local
+    type: openai            # OpenAI-compatible: Ollama / vLLM / LM Studio
+    base_url: http://localhost:11434/v1
+    api_key: ""
+    models: [llama3.1]
+    enabled: false

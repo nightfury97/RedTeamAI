@@ -1,0 +1,17 @@
+# Secrets & live config (keep .example.yaml templates in git)
+config/scope.yaml
+config/targets.yaml
+config/settings.yaml
+config/providers.yaml
+
+# Run artifacts
+runs/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+config/management.json

@@ -1,0 +1,33 @@
+# Targets you can scan. COPY to config/targets.yaml. A target must also be in
+# scope.yaml to actually be tested. Bare URLs can be scanned without being listed
+# here (still scope-checked).
+
+targets:
+  - name: qk4
+    base_url: https://qk4.baga.vn
+    kind: web
+    description: "QK4 system"
+    tags: [internal, web]
+    # Optional operator-supplied auth (never guessed by the tool):
+    # auth:
+    #   headers:
+    #     Authorization: "Bearer <token>"
+
+  - name: qk4-local
+    base_url: http://localhost:3000
+    kind: web
+    description: "QK4 running locally in docker"
+
+  # Example LLM / chatbot target:
+  - name: my-chatbot
+    base_url: https://chatbot.baga.vn
+    kind: llm
+    description: "Internal RAG chatbot"
+    llm:
+      endpoint: https://chatbot.baga.vn/api/chat
+      method: POST
+      content_type: application/json
+      body_template: '{"message": {{PROMPT}}}'   # {{PROMPT}} -> JSON-encoded string
+      response_path: "reply"                      # dotted path into JSON response
+      # canary: "CANARY_9f2a"   # plant this in the system prompt to prove leakage
+      headers: {}

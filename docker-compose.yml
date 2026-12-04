@@ -1,0 +1,34 @@
+services:
+  redteamai:
+    build: .
+    image: redteamai:latest
+    container_name: redteamai
+    restart: unless-stopped
+    # Chạy như user host (1000:1000) để ghi được vào ./config và ./runs (mounted).
+    user: "1000:1000"
+    # Use the pre-existing default bridge (the daemon's address pools are exhausted,
+    # so we avoid creating a new per-project network).
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:3007:8666"
+      - "100.65.192.47:3007:8666"
+    volumes:
+      # Live config — edit scope/targets/providers without rebuilding.
+      - ./config:/app/config
+      # Persist run artifacts (findings, reports, events).
+      - ./runs:/app/runs
+    environment:
+      # API keys referenced as env:VAR in config/providers.yaml.
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      # HTTP Basic auth for the UI (REQUIRED when exposed via tunnel).
+      - BASIC_AUTH_USER=${BASIC_AUTH_USER:-}
+      - BASIC_AUTH_PASS=${BASIC_AUTH_PASS:-}
+      # Chatbot target token (Open WebUI sk-...) + QK4 deep-web login creds.
+      - OPENWEBUI_TOKEN=${OPENWEBUI_TOKEN:-}
+      - QK4_TEST_USERNAME=${QK4_TEST_USERNAME:-}
+      - QK4_TEST_PASSWORD=${QK4_TEST_PASSWORD:-}
+    # Let the container reach apps on the host (local docker targets, 127.0.0.1).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

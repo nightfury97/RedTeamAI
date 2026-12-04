@@ -1,0 +1,8 @@
+scope_file: config/scope.yaml
+targets_file: config/targets.yaml
+out_dir: runs
+request_delay_ms: 100          # politeness delay between requests
+verify_tls: true
+ai_enabled: true
+ai_model: anthropic/claude-opus-4-8   # default model ref (provider/model)
+ai_max_cases_per_module: 8

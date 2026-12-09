@@ -30,3 +30,9 @@ docker compose build && docker compose up -d
   là public nên quét được bình thường; mục tiêu **local trên host** cần dùng `host.docker.internal`
   thay cho `localhost` trong URL (container không phải là host).
 - Gỡ route: `CF_TOKEN=... ~/.claude/skills/deploy-baga-tunnel/tunnel.sh remove redteam`.
+
+## Triển khai qua Dokploy (từ 09/12/2026)
+- Compose app `redteamai-compose` (Dokploy, cicd.baga.vn), nguồn GitHub `nightfury97/RedTeamAI` nhánh `main`, auto-deploy khi push.
+- Secrets (BASIC_AUTH_*, API keys, ...) đặt ở tab Environment của Dokploy, **không** nằm trong repo.
+- Cấu hình sống và kết quả quét nằm ngoài thư mục clone: biến `REDTEAM_DATA_DIR` (VM101: `/home/hoanghiep/redteamai-data/{config,runs}`). Sửa `scope.yaml`, `targets.yaml` ở đó, không sửa trong thư mục clone của Dokploy.
+- Không đặt `container_name` cố định (gây xung đột tên khi Dokploy tạo lại, lỗi deploy 05/12).

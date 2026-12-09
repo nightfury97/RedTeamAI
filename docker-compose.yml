@@ -2,7 +2,6 @@ services:
   redteamai:
     build: .
     image: redteamai:latest
-    container_name: redteamai
     restart: unless-stopped
     # Chạy như user host (1000:1000) để ghi được vào ./config và ./runs (mounted).
     user: "1000:1000"
@@ -14,9 +13,11 @@ services:
       - "100.65.192.47:3007:8666"
     volumes:
       # Live config — edit scope/targets/providers without rebuilding.
-      - ./config:/app/config
+      # Dokploy clone lại repo mỗi lần deploy nên dữ liệu sống ở REDTEAM_DATA_DIR (ngoài thư mục clone);
+      # chạy cục bộ không đặt biến này thì dùng ./data/{config,runs}.
+      - ${REDTEAM_DATA_DIR:-./data}/config:/app/config
       # Persist run artifacts (findings, reports, events).
-      - ./runs:/app/runs
+      - ${REDTEAM_DATA_DIR:-./data}/runs:/app/runs
     environment:
       # API keys referenced as env:VAR in config/providers.yaml.
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
